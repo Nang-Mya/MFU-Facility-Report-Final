@@ -1,0 +1,216 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* MFU Facility Report — Design System
+   Colors MUST be HSL only
+*/
+
+@layer base {
+  :root {
+    /* MFU Brand — Deep Maroon + Gold */
+    --background: 30 20% 97%;
+    --foreground: 0 0% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 12%;
+
+    /* MFU Maroon */
+    --primary: 355 72% 30%;
+    --primary-foreground: 0 0% 98%;
+
+    /* MFU Gold */
+    --gold: 42 85% 48%;
+    --gold-foreground: 0 0% 12%;
+    --gold-light: 42 85% 94%;
+
+    --secondary: 355 30% 94%;
+    --secondary-foreground: 355 72% 25%;
+
+    --muted: 30 15% 93%;
+    --muted-foreground: 0 0% 45%;
+
+    --accent: 42 85% 48%;
+    --accent-foreground: 0 0% 12%;
+
+    --destructive: 0 84% 55%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 30 15% 88%;
+    --input: 30 15% 88%;
+    --ring: 355 72% 30%;
+
+    --radius: 0.75rem;
+
+    /* Severity */
+    --severity-low: 142 72% 42%;
+    --severity-low-bg: 142 72% 94%;
+    --severity-medium: 38 92% 50%;
+    --severity-medium-bg: 38 92% 94%;
+    --severity-high: 0 84% 55%;
+    --severity-high-bg: 0 84% 94%;
+
+    /* Status */
+    --status-submitted: 220 80% 55%;
+    --status-submitted-bg: 220 80% 94%;
+    --status-inprogress: 38 92% 50%;
+    --status-inprogress-bg: 38 92% 94%;
+    --status-resolved: 142 72% 42%;
+    --status-resolved-bg: 142 72% 94%;
+
+    /* Surface */
+    --surface: 0 0% 100%;
+    --surface-raised: 30 20% 98%;
+
+    /* Header gradient */
+    --header-gradient: linear-gradient(135deg, hsl(355 72% 28%), hsl(355 72% 38%));
+    --header-gradient-dark: linear-gradient(135deg, hsl(355 72% 20%), hsl(355 72% 30%));
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 355 72% 30%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 355 30% 94%;
+    --sidebar-accent-foreground: 355 72% 25%;
+    --sidebar-border: 30 15% 88%;
+    --sidebar-ring: 355 72% 30%;
+  }
+
+  /* Dark Mode */
+  .dark {
+    /* Dark mode background and text */
+    --background: 30 15% 12%;
+    --foreground: 30 15% 95%;
+
+    --card: 30 15% 18%;
+    --card-foreground: 30 15% 95%;
+
+    --popover: 30 15% 18%;
+    --popover-foreground: 30 15% 95%;
+
+    /* MFU Primary stays bold in dark mode */
+    --primary: 355 82% 45%;
+    --primary-foreground: 0 0% 98%;
+
+    /* MFU Gold is more vibrant in dark mode */
+    --gold: 42 90% 55%;
+    --gold-foreground: 30 15% 12%;
+    --gold-light: 42 85% 20%;
+
+    --secondary: 355 40% 28%;
+    --secondary-foreground: 355 82% 45%;
+
+    --muted: 30 15% 28%;
+    --muted-foreground: 30 15% 70%;
+
+    --accent: 42 90% 55%;
+    --accent-foreground: 30 15% 12%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 30 15% 12%;
+
+    --border: 30 15% 25%;
+    --input: 30 15% 20%;
+    --ring: 355 82% 45%;
+
+    /* Severity values adjusted for dark mode */
+    --severity-low: 142 82% 55%;
+    --severity-low-bg: 142 30% 20%;
+    --severity-medium: 38 92% 60%;
+    --severity-medium-bg: 38 60% 20%;
+    --severity-high: 0 84% 65%;
+    --severity-high-bg: 0 50% 20%;
+
+    /* Status adjusted for dark mode */
+    --status-submitted: 220 80% 65%;
+    --status-submitted-bg: 220 40% 25%;
+    --status-inprogress: 38 92% 60%;
+    --status-inprogress-bg: 38 60% 25%;
+    --status-resolved: 142 82% 55%;
+    --status-resolved-bg: 142 40% 25%;
+
+    /* Surface adjusted for dark mode */
+    --surface: 30 15% 18%;
+    --surface-raised: 30 15% 24%;
+
+    /* Header gradient for dark mode */
+    --header-gradient: linear-gradient(135deg, hsl(355 82% 35%), hsl(355 82% 45%));
+    --header-gradient-dark: linear-gradient(135deg, hsl(355 82% 30%), hsl(355 82% 40%));
+
+    --sidebar-background: 30 15% 15%;
+    --sidebar-foreground: 30 15% 90%;
+    --sidebar-primary: 355 82% 45%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 355 40% 28%;
+    --sidebar-accent-foreground: 355 82% 45%;
+    --sidebar-border: 30 15% 25%;
+    --sidebar-ring: 355 82% 45%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Sarabun', 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Sarabun', 'Inter', sans-serif;
+    font-weight: 600;
+  }
+}
+
+@layer utilities {
+  .header-gradient {
+    background: var(--header-gradient);
+  }
+
+  .severity-low {
+    color: hsl(var(--severity-low));
+    background-color: hsl(var(--severity-low-bg));
+  }
+
+  .severity-medium {
+    color: hsl(var(--severity-medium));
+    background-color: hsl(var(--severity-medium-bg));
+  }
+
+  .severity-high {
+    color: hsl(var(--severity-high));
+    background-color: hsl(var(--severity-high-bg));
+  }
+
+  .status-submitted {
+    color: hsl(var(--status-submitted));
+    background-color: hsl(var(--status-submitted-bg));
+  }
+
+  .status-inprogress {
+    color: hsl(var(--status-inprogress));
+    background-color: hsl(var(--status-inprogress-bg));
+  }
+
+  .status-resolved {
+    color: hsl(var(--status-resolved));
+    background-color: hsl(var(--status-resolved-bg));
+  }
+
+  .card-shadow {
+    box-shadow: 0 2px 12px hsl(0 0% 0% / 0.07), 0 1px 3px hsl(0 0% 0% / 0.05);
+  }
+
+  .fab-shadow {
+    box-shadow: 0 4px 20px hsl(355 72% 30% / 0.4);
+  }
+}
+
