@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { Issue, Severity, Category, CATEGORIES } from "@/data/mockData";
@@ -12,17 +12,38 @@ const SEVERITIES: { value: Severity; label: string; desc: string; className: str
 ];
 
 export function ReportIssuePage() {
-  const { user, addIssue, issues, setCurrentView } = useApp();
+  const { user, addIssue, removeIssue, issues, setCurrentView } = useApp();
   const { lang } = useLanguage();
   const [roomNumber, setRoomNumber] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<Category>("plumbing");
   const [severity, setSeverity] = useState<Severity>("medium");
   const [photoUrl, setPhotoUrl] = useState<string | undefined>();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [newIssueId, setNewIssueId] = useState("");
   const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+  const [undoAvailable, setUndoAvailable] = useState(false);
+  const [lastSubmittedIssueId, setLastSubmittedIssueId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  const LAST_REPORT_KEY = "lastIssueForm";
+
+  useEffect(() => {
+    const saved = localStorage.getItem(LAST_REPORT_KEY);
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed.roomNumber) setRoomNumber(parsed.roomNumber);
+        if (parsed.description) setDescription(parsed.description);
+        if (parsed.category) setCategory(parsed.category);
+        if (parsed.severity) setSeverity(parsed.severity);
+      } catch {
+        // ignore corrupt saved forms
+      }
+    }
+  }, []);
 
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -32,36 +53,77 @@ export function ReportIssuePage() {
     }
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     setError("");
+
     if (!roomNumber.trim()) {
       setError(getUIText("roomNumberRequired", lang));
       return;
     }
+
+    if (!/^\d{1,3}$/.test(roomNumber.trim())) {
+      setError(getUIText("enter13Digits", lang));
+      return;
+    }
+
     if (!description.trim()) {
       setError(getUIText("descriptionRequired", lang));
       return;
     }
-    const id = `MFU-${String(issues.length + 1).padStart(3, "0")}`;
-    const newIssue: Issue = {
-      id,
-      studentId: user!.studentId,
-      building: user!.building,
-      roomNumber: roomNumber.trim(),
-      category,
-      description: {
-        en: description.trim(),
-        th: description.trim(),
-      },
-      severity,
-      status: "submitted",
-      photoUrl,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-    addIssue(newIssue);
-    setNewIssueId(id);
-    setSubmitted(true);
+
+    setIsSubmitting(true);
+    setSuccessMessage("");
+
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 500)); // simulate API delay
+
+      const id = `MFU-${String(issues.length + 1).padStart(3, "0")}`;
+      const newIssue: Issue = {
+        id,
+        studentId: user!.studentId,
+        building: user!.building,
+        roomNumber: roomNumber.trim(),
+        category,
+        description: {
+          en: description.trim(),
+          th: description.trim(),
+        },
+        severity,
+        status: "submitted",
+        photoUrl,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+
+      addIssue(newIssue);
+      localStorage.setItem(
+        LAST_REPORT_KEY,
+        JSON.stringify({ roomNumber, description, category, severity })
+      );
+
+      setNewIssueId(id);
+      setSubmitted(true);
+      setSuccessMessage(getUIText("issueReported", lang));
+      setUndoAvailable(true);
+      setLastSubmittedIssueId(id);
+    } catch {
+      setError(getUIText("error", lang) + ": " + getUIText("invalidCredentials", lang));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleUndo = () => {
+    if (!lastSubmittedIssueId) return;
+    removeIssue(lastSubmittedIssueId);
+    setSubmitted(false);
+    setUndoAvailable(false);
+    setSuccessMessage("");
+    setError(getUIText("success", lang) + ": Report canceled. You can edit and resubmit.");
+  };
+
+  const handleCancel = () => {
+    setCurrentView("home");
   };
 
   if (submitted) {
@@ -71,6 +133,11 @@ export function ReportIssuePage() {
           <div className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-secondary flex items-center justify-center mx-auto mb-5 md:mb-8">
             <CheckCircle2 className="h-10 w-10 md:h-12 md:w-12 text-primary" />
           </div>
+          {successMessage && (
+            <div className="rounded-lg bg-primary/10 px-3 md:px-4 py-2 md:py-3 text-sm md:text-base text-primary font-semibold mb-4">
+              {successMessage}
+            </div>
+          )}
           <h2 className="text-xl md:text-3xl font-bold text-foreground mb-2 md:mb-4">{getUIText("issueReported", lang)}</h2>
           <p className="text-muted-foreground text-sm md:text-base mb-4 md:mb-6">
             {getUIText("reportSubmitted", lang)} {getUIText("trackStatus", lang)}
@@ -80,6 +147,14 @@ export function ReportIssuePage() {
             <p className="text-lg md:text-2xl font-bold font-mono text-primary">{newIssueId}</p>
           </div>
           <div className="space-y-2 md:space-y-3">
+            {undoAvailable && (
+              <button
+                onClick={handleUndo}
+                className="w-full rounded-xl border border-destructive text-destructive py-3 md:py-4 text-sm md:text-base font-semibold hover:bg-destructive/10 transition"
+              >
+                Undo Submission
+              </button>
+            )}
             <button
               onClick={() => setCurrentView("myissues")}
               className="w-full rounded-xl bg-primary text-primary-foreground py-3 md:py-4 text-sm md:text-base font-bold hover:opacity-90 transition"
@@ -218,12 +293,27 @@ export function ReportIssuePage() {
             </div>
           )}
 
-          <button
-            onClick={handleSubmit}
-            className="w-full rounded-xl bg-primary text-primary-foreground py-3.5 md:py-4 text-sm md:text-base font-bold hover:opacity-90 active:scale-[0.98] transition-all"
-          >
-            {getUIText("submit", lang)} Report
-          </button>
+          {isSubmitting && (
+            <div className="rounded-lg bg-primary/10 px-3 md:px-4 py-2 md:py-3 text-sm md:text-base text-primary font-medium">
+              {getUIText("loading", lang)}
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={handleCancel}
+              className="rounded-xl border border-border text-foreground py-3.5 md:py-4 text-sm md:text-base font-medium hover:bg-muted transition"
+            >
+              {getUIText("cancel", lang)}
+            </button>
+            <button
+              onClick={handleSubmit}
+              disabled={isSubmitting}
+              className="rounded-xl bg-primary text-primary-foreground py-3.5 md:py-4 text-sm md:text-base font-bold hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isSubmitting ? getUIText("loading", lang) : `${getUIText("submit", lang)} Report`}
+            </button>
+          </div>
         </div>
       </div>
     </div>

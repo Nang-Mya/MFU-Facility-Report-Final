@@ -196,6 +196,7 @@ const UI_TEXTS = {
   noIssuesReported: { en: "No issues reported yet", th: "ยังไม่มีปัญหาที่รายงาน" },
   beFirstToReport: { en: "Be the first to report an issue in your building!", th: "เป็นคนแรกที่รายงานปัญหาในอาคารของคุณ!" },
   tapPlusButton: { en: "Tap the + button to report a problem", th: "แตะปุ่ม + เพื่อรายงานปัญหา" },
+  unknownRoom: { en: "Unknown room", th: "ไม่ระบุห้อง" },
   recentReportsIn: { en: "Recent Reports in", th: "รายงานล่าสุดใน" },
 
   // My Issues Page

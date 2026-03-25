@@ -22,42 +22,65 @@ export function LoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [status, setStatus] = useState("");
   const [error, setError] = useState("");
 
-  const handleStudentLogin = () => {
+  const handleStudentLogin = async () => {
     setError("");
-    
+    setStatus(getUIText("loading", lang));
+    setIsLoading(true);
+
     // Validate Student ID format
     if (!studentId.trim()) {
       setError(getUIText("roomNumberRequired", lang).replace("Room number", "Student ID"));
+      setStatus("");
+      setIsLoading(false);
       return;
     }
     if (!/^\d{10}$/.test(studentId)) {
       setError(getUIText("studentId10Digits", lang));
+      setStatus("");
+      setIsLoading(false);
       return;
     }
 
     // Validate password
     if (!studentPassword.trim()) {
       setError(getUIText("password", lang) + " " + getUIText("required", lang).toLowerCase());
+      setStatus("");
+      setIsLoading(false);
       return;
     }
 
-    // Attempt login via AppContext (checks saved accounts and demo accounts)
     try {
+      await new Promise((resolve) => setTimeout(resolve, 400));
       loginAsStudent(studentId, studentPassword);
+      setStatus("Welcome! Redirecting...");
     } catch (e) {
       setError(getUIText("invalidCredentials", lang));
+      setStatus("");
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  const handleAdminLogin = () => {
+  const handleAdminLogin = async () => {
     setError("");
+    setStatus(getUIText("loading", lang));
+    setIsLoading(true);
+
+    await new Promise((resolve) => setTimeout(resolve, 300));
+
     if (username === "admin" && password === "admin123") {
       loginAsAdmin();
+      setStatus("Admin access granted");
     } else {
       setError("Invalid username or password.");
+      setStatus("");
     }
+
+    setIsLoading(false);
   };
 
   return (
@@ -146,6 +169,12 @@ export function LoginPage() {
                   </div>
                 </div>
 
+                {status && (
+                  <div className="rounded-lg bg-primary/10 px-3 md:px-4 py-2 md:py-3 text-sm md:text-base text-primary font-medium">
+                    {status}
+                  </div>
+                )}
+
                 {error && (
                   <div className="rounded-lg bg-destructive/10 px-3 md:px-4 py-2 md:py-3 text-sm md:text-base text-destructive font-medium">
                     {error}
@@ -154,9 +183,10 @@ export function LoginPage() {
 
                 <button
                   onClick={handleStudentLogin}
-                  className="w-full rounded-xl bg-primary text-primary-foreground py-3 md:py-4 text-sm md:text-base font-bold hover:opacity-90 active:scale-[0.98] transition-all"
+                  disabled={isLoading}
+                  className="w-full rounded-xl bg-primary text-primary-foreground py-3 md:py-4 text-sm md:text-base font-bold hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {getUIText("signInAsStudent", lang)}
+                  {isLoading ? getUIText("loading", lang) : getUIText("signInAsStudent", lang)}
                 </button>
 
                 <div className="text-center pt-2">
@@ -204,6 +234,12 @@ export function LoginPage() {
                   </div>
                 </div>
 
+                {status && (
+                  <div className="rounded-lg bg-primary/10 px-3 md:px-4 py-2 md:py-3 text-sm md:text-base text-primary font-medium">
+                    {status}
+                  </div>
+                )}
+
                 {error && (
                   <div className="rounded-lg bg-destructive/10 px-3 md:px-4 py-2 md:py-3 text-sm md:text-base text-destructive font-medium">
                     {error}
@@ -212,9 +248,10 @@ export function LoginPage() {
 
                 <button
                   onClick={handleAdminLogin}
-                  className="w-full rounded-xl bg-primary text-primary-foreground py-3 md:py-4 text-sm md:text-base font-bold hover:opacity-90 active:scale-[0.98] transition-all"
+                  disabled={isLoading}
+                  className="w-full rounded-xl bg-primary text-primary-foreground py-3 md:py-4 text-sm md:text-base font-bold hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {getUIText("signInAsAdmin", lang)}
+                  {isLoading ? getUIText("loading", lang) : getUIText("signInAsAdmin", lang)}
                 </button>
               </div>
             )}

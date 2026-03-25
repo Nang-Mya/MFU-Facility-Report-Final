@@ -16,6 +16,7 @@ interface AppContextType {
   loginAsAdmin: () => void;
   logout: () => void;
   addIssue: (issue: Issue) => void;
+  removeIssue: (id: string) => void;
   updateIssueStatus: (id: string, status: IssueStatus) => void;
   currentView: string;
   setCurrentView: (view: string) => void;
@@ -105,6 +106,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setIssues((prev) => [issue, ...prev]);
   }, []);
 
+  const removeIssue = useCallback((id: string) => {
+    setIssues((prev) => prev.filter((issue) => issue.id !== id));
+  }, []);
+
   const updateIssueStatus = useCallback((id: string, status: IssueStatus) => {
     setIssues((prev) =>
       prev.map((issue) =>
@@ -148,6 +153,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         loginAsAdmin,
         logout,
         addIssue,
+        removeIssue,
         updateIssueStatus,
         currentView,
         setCurrentView,

@@ -2,7 +2,7 @@ import { Issue } from "@/data/mockData";
 import { SeverityBadge, StatusBadge } from "./Badges";
 import { MapPin, ImageIcon } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
-import { getCategoryLabel, getTimeAgo, formatNumber } from "@/lib/i18n";
+import { getCategoryLabel, getTimeAgo, formatNumber, getUIText } from "@/lib/i18n";
 
 interface IssueCardProps {
   issue: Issue;
@@ -39,8 +39,8 @@ export function IssueCard({ issue, onClick, actionSlot }: IssueCardProps) {
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-1.5 text-xs md:text-sm text-muted-foreground">
               <MapPin className="h-3 w-3 md:h-4 md:w-4 shrink-0" />
-              <span className="font-medium">{issue.building}</span>
-              <span className="text-foreground font-semibold">• Room {formatNumber(issue.roomNumber, lang)}</span>
+              <span className="font-medium">{issue.building || getUIText("unknownRoom", lang)}</span>
+              <span className="text-foreground font-semibold">• {issue.roomNumber ? `${getUIText("roomNumber", lang)} ${formatNumber(issue.roomNumber, lang)}` : getUIText("unknownRoom", lang)}</span>
             </div>
           </div>
           <div className="flex items-center gap-1.5">

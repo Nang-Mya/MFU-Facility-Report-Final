@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
 import { IssueCard } from "@/components/IssueCard";
 import { Plus, Building2, TrendingUp } from "lucide-react";
@@ -7,6 +8,22 @@ import { formatNumber, getUIText } from "@/lib/i18n";
 export function StudentHome() {
   const { issues, user, setCurrentView } = useApp();
   const { lang } = useLanguage();
+
+  const [recentQuickReport, setRecentQuickReport] = useState<{ roomNumber: string; category: string; severity: string; description: string } | null>(null);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("lastIssueForm");
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed.roomNumber && parsed.description) {
+          setRecentQuickReport(parsed);
+        }
+      } catch {
+        setRecentQuickReport(null);
+      }
+    }
+  }, []);
 
   const buildingIssues = issues.filter((i) => i.building === user?.building);
   const submitted = buildingIssues.filter((i) => i.status === "submitted").length;
@@ -35,6 +52,25 @@ export function StudentHome() {
             </div>
           ))}
         </div>
+
+        {/* Quick Repeat Report (recognition > recall) */}
+        {recentQuickReport && (
+          <div className="bg-card card-shadow rounded-xl p-4 md:p-5 mb-6">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-xs md:text-sm text-muted-foreground">{getUIText("tapPlusButton", lang)}</p>
+                <p className="text-sm md:text-base font-semibold text-foreground">{getUIText("roomNumber", lang)}: {recentQuickReport.roomNumber}</p>
+                <p className="text-xs md:text-sm text-muted-foreground">{getUIText("category", lang)}: {recentQuickReport.category} · {getUIText("severity", lang)}: {recentQuickReport.severity}</p>
+              </div>
+              <button
+                onClick={() => setCurrentView("report")}
+                className="rounded-lg border border-primary text-primary px-3 py-1.5 text-xs md:text-sm font-semibold hover:bg-primary/10 transition"
+              >
+                Quick report
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Issues List */}
         {buildingIssues.length === 0 ? (

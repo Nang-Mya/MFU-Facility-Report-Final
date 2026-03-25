@@ -136,16 +136,16 @@ export function AdminDashboard() {
   } as const;
   const [selected, setSelected] = useState<Issue | null>(null);
   const [selectedDorm, setSelectedDorm] = useState<string | null>(null);
+  const [selectedStatus, setSelectedStatus] = useState<IssueStatus | "all">("all");
   const [sortBy, setSortBy] = useState<SortBy>("severity");
   const [showDormFilter, setShowDormFilter] = useState(false);
 
   const active = sortIssues(issues.filter((i) => i.status !== "resolved"));
   const resolved = issues.filter((i) => i.status === "resolved");
 
-  // Apply dormitory filter to active issues
-  const filteredActive = selectedDorm 
-    ? active.filter((i) => i.building === selectedDorm)
-    : active;
+  // Apply status and dormitory filter to active issues
+  const statusFiltered = selectedStatus !== "all" ? active.filter((i) => i.status === selectedStatus) : active;
+  const filteredActive = selectedDorm ? statusFiltered.filter((i) => i.building === selectedDorm) : statusFiltered;
 
   // Apply sorting
   const sortedActive = applySorting(filteredActive, sortBy);
@@ -191,7 +191,7 @@ export function AdminDashboard() {
           <div className="mb-6 md:mb-8 space-y-3">
             <div className="flex flex-col md:flex-row gap-2 md:gap-3">
               {/* Dormitory Filter Button */}
-              <div className="relative flex-1">
+              <div className="relative flex-1 md:flex-[1.2]">
                 <button
                   onClick={() => setShowDormFilter(!showDormFilter)}
                   className="w-full flex items-center justify-between gap-2 bg-card card-shadow rounded-xl px-4 py-2.5 md:py-3 text-sm md:text-base font-medium text-foreground hover:bg-muted transition-colors"
@@ -202,6 +202,21 @@ export function AdminDashboard() {
                   </span>
                   <span className="text-xs md:text-sm text-muted-foreground">▼</span>
                 </button>
+              </div>
+
+              {/* Status Filter */}
+              <div className="flex items-center gap-2 md:gap-3">
+                <select
+                  value={selectedStatus}
+                  onChange={(e) => setSelectedStatus(e.target.value as IssueStatus | "all")}
+                  className="rounded-xl border border-input bg-background px-3 py-2 text-sm md:text-base focus:outline-none focus:ring-2 focus:ring-ring"
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="submitted">Submitted</option>
+                  <option value="inprogress">In Progress</option>
+                  <option value="resolved">Resolved</option>
+                </select>
+              </div>
 
                 {/* Dormitory Dropdown Menu */}
                 {showDormFilter && (

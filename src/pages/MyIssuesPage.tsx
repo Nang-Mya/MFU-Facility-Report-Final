@@ -13,6 +13,25 @@ export function MyIssuesPage() {
 
   const { lang } = useLanguage();
 
+  const getIssueDescription = (issue: any) =>
+    typeof issue.description === "string"
+      ? issue.description
+      : issue.description[lang] || issue.description.en;
+
+  const onEditIssue = (issue: any) => {
+    localStorage.setItem(
+      "lastIssueForm",
+      JSON.stringify({
+        roomNumber: issue.roomNumber || "",
+        category: issue.category || "plumbing",
+        severity: issue.severity || "medium",
+        description: getIssueDescription(issue) || "",
+      })
+    );
+    setCurrentView("report");
+  };
+
+
   return (
     <div className="min-h-screen bg-background pb-24">
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-4 md:py-8">
@@ -31,7 +50,18 @@ export function MyIssuesPage() {
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
                   {active.map((issue) => (
-                    <IssueCard key={issue.id} issue={issue} />
+                    <IssueCard
+                      key={issue.id}
+                      issue={issue}
+                      actionSlot={
+                        <button
+                          onClick={() => onEditIssue(issue)}
+                          className="w-full rounded-lg border border-border text-sm md:text-base text-foreground py-2 hover:bg-muted transition"
+                        >
+                          Edit Report
+                        </button>
+                      }
+                    />
                   ))}
                 </div>
               </div>
