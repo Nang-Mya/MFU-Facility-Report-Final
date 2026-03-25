@@ -202,21 +202,6 @@ export function AdminDashboard() {
                   </span>
                   <span className="text-xs md:text-sm text-muted-foreground">▼</span>
                 </button>
-              </div>
-
-              {/* Status Filter */}
-              <div className="flex items-center gap-2 md:gap-3">
-                <select
-                  value={selectedStatus}
-                  onChange={(e) => setSelectedStatus(e.target.value as IssueStatus | "all")}
-                  className="rounded-xl border border-input bg-background px-3 py-2 text-sm md:text-base focus:outline-none focus:ring-2 focus:ring-ring"
-                >
-                  <option value="all">All Statuses</option>
-                  <option value="submitted">Submitted</option>
-                  <option value="inprogress">In Progress</option>
-                  <option value="resolved">Resolved</option>
-                </select>
-              </div>
 
                 {/* Dormitory Dropdown Menu */}
                 {showDormFilter && (
