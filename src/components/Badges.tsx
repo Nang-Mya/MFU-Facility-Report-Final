@@ -1,6 +1,7 @@
 import { Severity, IssueStatus, Category } from "@/data/mockData";
 import { useLanguage } from "@/context/LanguageContext";
 import { getCategoryLabel, getSeverityLabel, getStatusLabel } from "@/lib/i18n";
+import { Clock, CheckCircle2, Wrench, AlertCircle } from "lucide-react";
 
 interface SeverityBadgeProps {
   severity: Severity;
@@ -28,21 +29,27 @@ export function SeverityBadge({ severity, showLabel = true }: SeverityBadgeProps
 
 interface StatusBadgeProps {
   status: IssueStatus;
+  showIcon?: boolean;
+  size?: "sm" | "md";
 }
 
-const STATUS_CONFIG: Record<IssueStatus, { className: string }> = {
-  submitted: { className: "status-submitted" },
-  inprogress: { className: "status-inprogress" },
-  resolved: { className: "status-resolved" },
+const STATUS_CONFIG: Record<IssueStatus, { className: string; icon: React.ComponentType<{ className?: string }> }> = {
+  submitted: { className: "status-submitted", icon: Clock },
+  inprogress: { className: "status-inprogress", icon: Wrench },
+  resolved: { className: "status-resolved", icon: CheckCircle2 },
 };
 
-export function StatusBadge({ status }: StatusBadgeProps) {
+export function StatusBadge({ status, showIcon = true, size = "sm" }: StatusBadgeProps) {
   const { lang } = useLanguage();
   const config = STATUS_CONFIG[status];
+  const Icon = config.icon;
+  const iconSize = size === "sm" ? "h-3 w-3" : "h-4 w-4";
+
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${config.className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${config.className}`}
     >
+      {showIcon && <Icon className={iconSize} />}
       {getStatusLabel(status, lang)}
     </span>
   );

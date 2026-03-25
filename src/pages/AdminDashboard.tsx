@@ -3,7 +3,7 @@ import { useApp } from "@/context/AppContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { Issue, IssueStatus, CATEGORIES, DORM_BUILDINGS } from "@/data/mockData";
 import { SeverityBadge, StatusBadge, CategoryBadge } from "@/components/Badges";
-import { CheckCircle2, MapPin, Clock, ChevronRight, X, ImageIcon, Filter, HelpCircle } from "lucide-react";
+import { CheckCircle2, MapPin, Clock, ChevronRight, X, ImageIcon, Filter, HelpCircle, AlertCircle } from "lucide-react";
 import { formatNumber, getTimeAgo } from "@/lib/i18n";
 
 const SEVERITY_ORDER = { high: 0, medium: 1, low: 2 };
@@ -188,34 +188,34 @@ export function AdminDashboard() {
 
         {/* Filter & Sort Controls */}
         {active.length > 0 && (
-          <div className="mb-6 md:mb-8 space-y-3">
-            <div className="flex flex-col md:flex-row gap-2 md:gap-3">
+          <div className="mb-6 md:mb-8 space-y-4">
+            <div className="flex flex-col md:flex-row gap-3 md:gap-4">
               {/* Dormitory Filter Button */}
               <div className="relative flex-1 md:flex-[1.2]">
                 <button
                   onClick={() => setShowDormFilter(!showDormFilter)}
-                  className="w-full flex items-center justify-between gap-2 bg-card card-shadow rounded-xl px-4 py-2.5 md:py-3 text-sm md:text-base font-medium text-foreground hover:bg-muted transition-colors"
+                  className="w-full flex items-center justify-between gap-3 bg-card card-shadow rounded-xl px-4 py-3 md:py-4 text-sm md:text-base font-medium text-foreground hover:bg-muted transition-colors border border-border/50"
                 >
-                  <span className="flex items-center gap-1.5">
-                    <Filter className="h-4 w-4" />
-                    {selectedDorm ? selectedDorm : "All Dorms"}
-                  </span>
-                  <span className="text-xs md:text-sm text-muted-foreground">▼</span>
+                  <div className="flex items-center gap-2">
+                    <Filter className="h-4 w-4 md:h-5 md:w-5" />
+                    <span>{selectedDorm ? selectedDorm : lang === "th" ? "ทุกหอพัก" : "All Dorms"}</span>
+                  </div>
+                  <span className="text-sm md:text-base text-muted-foreground">▼</span>
                 </button>
 
                 {/* Dormitory Dropdown Menu */}
                 {showDormFilter && (
-                  <div className="absolute top-full left-0 right-0 mt-1 bg-card card-shadow rounded-xl z-40 max-h-48 md:max-h-96 overflow-y-auto">
+                  <div className="absolute top-full left-0 right-0 mt-2 bg-card card-shadow rounded-xl z-40 max-h-48 md:max-h-64 overflow-y-auto border border-border">
                     <button
                       onClick={() => {
                         setSelectedDorm(null);
                         setShowDormFilter(false);
                       }}
-                      className={`w-full text-left px-4 py-2 md:py-2.5 text-sm md:text-base hover:bg-muted transition-colors ${
-                        !selectedDorm ? "bg-muted font-semibold" : ""
+                      className={`w-full text-left px-4 py-3 text-sm md:text-base hover:bg-muted transition-colors border-b border-border/30 ${
+                        !selectedDorm ? "bg-primary/10 text-primary font-semibold" : ""
                       }`}
                     >
-                      All Dorms
+                      {lang === "th" ? "ทุกหอพัก" : "All Dorms"}
                     </button>
                     {DORM_BUILDINGS.map((building) => (
                       <button
@@ -224,8 +224,8 @@ export function AdminDashboard() {
                           setSelectedDorm(building);
                           setShowDormFilter(false);
                         }}
-                        className={`w-full text-left px-4 py-2 md:py-2.5 text-sm md:text-base hover:bg-muted transition-colors ${
-                          selectedDorm === building ? "bg-muted font-semibold" : ""
+                        className={`w-full text-left px-4 py-3 text-sm md:text-base hover:bg-muted transition-colors ${
+                          selectedDorm === building ? "bg-primary/10 text-primary font-semibold" : ""
                         }`}
                       >
                         {building}
@@ -238,17 +238,26 @@ export function AdminDashboard() {
               {/* Sort Toggle Button */}
               <button
                 onClick={() => setSortBy(sortBy === "severity" ? "date" : "severity")}
-                className="flex items-center justify-center gap-1.5 bg-card card-shadow rounded-xl px-4 py-2.5 md:py-3 text-sm md:text-base font-medium text-foreground hover:bg-muted transition-colors whitespace-nowrap"
+                className="flex items-center justify-center gap-2 bg-card card-shadow rounded-xl px-4 py-3 md:py-4 text-sm md:text-base font-medium text-foreground hover:bg-muted transition-colors border border-border/50 whitespace-nowrap"
               >
-                <Clock className="h-4 w-4" />
+                <Clock className="h-4 w-4 md:h-5 md:w-5" />
                 <span className="hidden sm:inline">{sortLabel}</span>
-                <span className="sm:hidden">Sort</span>
+                <span className="sm:hidden">{lang === "th" ? "เรียง" : "Sort"}</span>
               </button>
             </div>
 
             {selectedDorm && (
-              <div className="text-xs md:text-sm text-muted-foreground px-1">
-                Showing {sortedActive.length} issue{sortedActive.length !== 1 ? "s" : ""} in {selectedDorm}
+              <div className="text-sm text-muted-foreground bg-muted/50 px-3 py-2 rounded-lg border border-border/30">
+                {lang === "th" 
+                  ? `แสดง ${formatNumber(sortedActive.length, lang)} รายการใน ${selectedDorm}`
+                  : `Showing ${formatNumber(sortedActive.length, lang)} issue${sortedActive.length !== 1 ? "s" : ""} in ${selectedDorm}`
+                }
+                <button
+                  onClick={() => setSelectedDorm(null)}
+                  className="ml-2 text-primary hover:underline font-medium"
+                >
+                  {lang === "th" ? "ล้าง" : "Clear"}
+                </button>
               </div>
             )}
           </div>
@@ -256,19 +265,24 @@ export function AdminDashboard() {
 
         {/* Active Issues */}
         {sortedActive.length > 0 && (
-          <div className="mb-6 md:mb-8">
-            <div className="flex items-center justify-between mb-4 md:mb-6">
-              <h2 className="text-sm md:text-lg font-semibold text-foreground">Active Issues</h2>
-              <span className="text-xs md:text-sm text-muted-foreground">Sorted: {sortLabel}</span>
+          <div className="space-y-4 md:space-y-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg md:text-xl font-semibold text-foreground flex items-center gap-2">
+                <AlertCircle className="h-5 w-5 md:h-6 md:w-6 text-amber-500" />
+                {lang === "th" ? "ปัญหาที่รอดำเนินการ" : "Active Issues"}
+              </h2>
+              <span className="text-sm text-muted-foreground bg-muted px-3 py-1 rounded-full">
+                {formatNumber(sortedActive.length, lang)} {lang === "th" ? "รายการ" : "issue"}{sortedActive.length !== 1 ? (lang === "th" ? "" : "s") : ""}
+              </span>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
               {sortedActive.map((issue) => (
                 <div
                   key={issue.id}
                   onClick={() => setSelected(issue)}
-                  className="bg-card card-shadow rounded-xl overflow-hidden cursor-pointer active:scale-[0.99] transition-transform"
+                  className="bg-card card-shadow rounded-xl overflow-hidden cursor-pointer active:scale-[0.99] transition-all hover:shadow-lg border border-border/50"
                 >
-                  <div className="flex flex-col md:flex-row gap-3 p-4 md:p-5">
+                  <div className="flex flex-col md:flex-row gap-4 p-4 md:p-5">
                     {issue.photoUrl ? (
                       <img
                         src={issue.photoUrl}
@@ -281,15 +295,24 @@ export function AdminDashboard() {
                       </div>
                     )}
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5 mb-2 flex-wrap">
+                      <div className="flex items-center gap-2 mb-3 flex-wrap">
                         <SeverityBadge severity={issue.severity} />
                         <StatusBadge status={issue.status} />
                       </div>
-                      <div className="flex items-center gap-1 text-xs md:text-sm text-muted-foreground mb-2">
-                        <MapPin className="h-3 w-3" />
-                        <span className="font-semibold">{issue.building}</span>
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+                        <MapPin className="h-4 w-4" />
+                        <span className="font-medium">{issue.building}</span>
+                        <span className="text-foreground font-semibold">• {lang === "th" ? `ห้อง ${formatNumber(issue.roomNumber, lang)}` : `Room ${formatNumber(issue.roomNumber, lang)}`}</span>
                       </div>
-                      <p className="text-xs md:text-sm text-foreground line-clamp-3 md:line-clamp-2">{getDescriptionText(issue)}</p>
+                      <p className="text-sm md:text-base text-foreground line-clamp-3 md:line-clamp-2 leading-relaxed">{getDescriptionText(issue)}</p>
+                      <div className="flex items-center justify-between mt-3 pt-3 border-t border-border/30">
+                        <span className="text-xs md:text-sm font-mono text-muted-foreground bg-muted px-2 py-1 rounded">
+                          {issue.id}
+                        </span>
+                        <span className="text-xs md:text-sm text-muted-foreground">
+                          {getTimeAgo(issue.createdAt, lang)}
+                        </span>
+                      </div>
                     </div>
                     <ChevronRight className="h-5 w-5 text-muted-foreground shrink-0 self-start md:self-center hidden md:block" />
                   </div>
@@ -301,47 +324,66 @@ export function AdminDashboard() {
 
         {/* No Issues in Filter */}
         {sortedActive.length === 0 && active.length > 0 && (
-          <div className="mb-6 md:mb-8 text-center py-12 md:py-16">
-            <Filter className="h-10 md:h-12 w-10 md:w-12 text-muted-foreground mx-auto mb-3 opacity-40" />
-            <p className="text-sm md:text-base font-medium text-muted-foreground">No issues in {selectedDorm}</p>
+          <div className="text-center py-16 md:py-20">
+            <Filter className="h-12 w-12 md:h-16 md:w-16 text-muted-foreground mx-auto mb-4 opacity-30" />
+            <h3 className="text-lg md:text-xl font-semibold text-muted-foreground mb-2">
+              {lang === "th" ? "ไม่พบปัญหา" : "No issues found"}
+            </h3>
+            <p className="text-sm md:text-base text-muted-foreground mb-4">
+              {lang === "th" 
+                ? `ไม่มีปัญหาที่ตรงกับตัวกรองใน${selectedDorm}`
+                : `No issues match the current filters in ${selectedDorm}`
+              }
+            </p>
             <button
               onClick={() => setSelectedDorm(null)}
-              className="text-xs md:text-sm text-primary font-semibold mt-3 hover:underline"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium"
             >
-              Clear filter
+              <Filter className="h-4 w-4" />
+              {lang === "th" ? "ล้างตัวกรอง" : "Clear filters"}
             </button>
           </div>
         )}
 
         {/* Resolved */}
         {resolved.length > 0 && (
-          <div>
-            <h2 className="text-sm md:text-lg font-semibold text-muted-foreground mb-4 md:mb-6 flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 md:h-5 md:w-5" />
-              Completed ({resolved.length})
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 md:gap-3 opacity-60">
+          <div className="space-y-4 md:space-y-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg md:text-xl font-semibold text-muted-foreground flex items-center gap-2">
+                <CheckCircle2 className="h-5 w-5 md:h-6 md:w-6" />
+                {lang === "th" ? "ปัญหาที่แก้ไขแล้ว" : "Completed Issues"}
+              </h2>
+              <span className="text-sm text-muted-foreground bg-muted px-3 py-1 rounded-full">
+                {formatNumber(resolved.length, lang)} {lang === "th" ? "รายการ" : "issue"}{resolved.length !== 1 ? (lang === "th" ? "" : "s") : ""}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4 opacity-75">
               {resolved.map((issue) => (
                 <div
                   key={issue.id}
                   onClick={() => setSelected(issue)}
-                  className="bg-card card-shadow rounded-xl cursor-pointer"
+                  className="bg-card card-shadow rounded-xl cursor-pointer hover:opacity-80 transition-opacity border border-border/30"
                 >
-                  <div className="flex gap-3 p-3 md:p-4">
+                  <div className="flex gap-3 p-4 md:p-5">
                     {issue.photoUrl ? (
-                      <img src={issue.photoUrl} alt="" className="w-12 h-12 md:w-14 md:h-14 rounded-lg object-cover shrink-0" />
+                      <img src={issue.photoUrl} alt="" className="w-14 h-14 md:w-16 md:h-16 rounded-lg object-cover shrink-0" />
                     ) : (
-                      <div className="w-12 h-12 md:w-14 md:h-14 rounded-lg bg-muted flex items-center justify-center shrink-0">
-                        <CheckCircle2 className="h-4 w-4 md:h-5 md:w-5 text-muted-foreground" />
+                      <div className="w-14 h-14 md:w-16 md:h-16 rounded-lg bg-muted flex items-center justify-center shrink-0">
+                        <CheckCircle2 className="h-5 w-5 md:h-6 md:w-6 text-muted-foreground" />
                       </div>
                     )}
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5 mb-0.5 flex-wrap">
-                        <span className="text-xs font-mono text-muted-foreground">{issue.id}</span>
-                        <StatusBadge status={issue.status} />
+                      <div className="flex items-center gap-2 mb-2 flex-wrap">
+                        <span className="text-xs md:text-sm font-mono text-muted-foreground bg-muted px-2 py-1 rounded">
+                          {issue.id}
+                        </span>
+                        <StatusBadge status={issue.status} showIcon={false} />
                       </div>
-                      <div className="text-xs md:text-sm text-muted-foreground">{issue.building} · {CATEGORIES[issue.category]}</div>
-                      <p className="text-xs md:text-sm text-foreground line-clamp-1 mt-0.5">{getDescriptionText(issue)}</p>
+                      <div className="text-sm text-muted-foreground mb-1">{issue.building} · {CATEGORIES[issue.category]}</div>
+                      <p className="text-sm text-foreground line-clamp-2 leading-relaxed">{getDescriptionText(issue)}</p>
+                      <div className="text-xs text-muted-foreground mt-2">
+                        {getTimeAgo(issue.createdAt, lang)}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -352,8 +394,16 @@ export function AdminDashboard() {
 
         {issues.length === 0 && (
           <div className="text-center py-20 md:py-32">
-            <CheckCircle2 className="h-12 w-12 md:h-16 md:w-16 text-muted-foreground mx-auto mb-3 md:mb-4 opacity-40" />
-            <p className="font-semibold text-sm md:text-base text-muted-foreground">No issues reported yet</p>
+            <CheckCircle2 className="h-16 w-16 md:h-20 md:w-20 text-muted-foreground mx-auto mb-4 opacity-30" />
+            <h3 className="text-xl md:text-2xl font-semibold text-muted-foreground mb-3">
+              {lang === "th" ? "ยังไม่มีปัญหาที่รายงาน" : "No issues reported yet"}
+            </h3>
+            <p className="text-sm md:text-base text-muted-foreground max-w-md mx-auto">
+              {lang === "th" 
+                ? "เมื่อนักศึกษารายงานปัญหาแล้ว คุณจะเห็นรายการทั้งหมดที่นี่"
+                : "When students report issues, you'll see all reports here to manage and resolve them."
+              }
+            </p>
           </div>
         )}
       </div>

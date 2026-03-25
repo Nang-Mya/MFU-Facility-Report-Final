@@ -74,17 +74,26 @@ export function StudentHome() {
 
         {/* Issues List */}
         {buildingIssues.length === 0 ? (
-          <div className="text-center py-16 md:py-24">
-            <TrendingUp className="h-10 w-10 md:h-14 md:w-14 text-muted-foreground mx-auto mb-3 md:mb-4 opacity-40" />
-            <p className="text-muted-foreground text-sm md:text-base font-medium">{getUIText("noIssuesReported", lang)}</p>
-            <p className="text-xs md:text-sm text-muted-foreground mt-1">
+          <div className="text-center py-20 md:py-28">
+            <TrendingUp className="h-12 w-12 md:h-16 md:w-16 text-muted-foreground mx-auto mb-4 opacity-30" />
+            <h3 className="text-lg md:text-xl font-semibold text-muted-foreground mb-2">
+              {getUIText("noIssuesReported", lang)}
+            </h3>
+            <p className="text-sm md:text-base text-muted-foreground max-w-sm mx-auto">
               {getUIText("beFirstToReport", lang)}
             </p>
           </div>
         ) : (
-          <div className="space-y-3 md:space-y-4">
-            <h2 className="text-sm md:text-lg font-semibold text-foreground">{getUIText("recentReportsIn", lang)} {user?.building}</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+          <div className="space-y-4 md:space-y-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg md:text-xl font-semibold text-foreground">
+                {getUIText("recentReportsIn", lang)} {user?.building}
+              </h2>
+              <span className="text-sm text-muted-foreground">
+                {formatNumber(buildingIssues.length, lang)} {lang === "th" ? "รายการ" : "issue"}{buildingIssues.length !== 1 ? (lang === "th" ? "" : "s") : ""}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
               {buildingIssues.map((issue) => (
                 <IssueCard key={issue.id} issue={issue} />
               ))}
